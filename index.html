@@ -1,0 +1,85 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X MONU 1.1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game">
+
+<canvas id="canvas"></canvas>
+
+<div class="top hidden" id="hud">
+  <div class="stat">SCORE<br><b id="score">0</b></div>
+  <div class="stat">BEST<br><b id="best">0</b></div>
+  <div class="stat">LIVES<br><b id="lives">❤️❤️❤️</b></div>
+</div>
+
+<button id="pause" class="hidden">Ⅱ</button>
+
+<div class="controls hidden" id="controls">
+  <button class="control-btn" id="left">◀</button>
+  <button class="control-btn" id="right">▶</button>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="overlay" id="menu">
+
+  <div class="logo">X <span>MONU</span></div>
+  <div class="version">ARCADE GAME • VERSION 1.1</div>
+
+  <div class="ship-art">🚀</div>
+
+  <h2>WELCOME TO MY WORLD</h2>
+
+  <p class="subtitle">
+    COLLECT GEMS<br>
+    DODGE METEORS<br>
+    SURVIVE THE SPACE
+  </p>
+
+  <div class="home-stats">
+    <div>🏆 BEST SCORE<br><b id="homeBest">0</b></div>
+    <div>❤️ LIVES<br><b>3</b></div>
+  </div>
+
+  <button class="main-btn" id="start">▶ START</button>
+
+  <p class="instructions">
+    ◀ ▶ MOVE YOUR SPACESHIP<br>
+    💎 COLLECT BLUE GEMS<br>
+    ☄️ AVOID THE METEORS
+  </p>
+
+  <div class="footer">CREATED BY MONU <P>insta:- <a href="https://www.instagram.com/your___monu_01/?utm_source=ig_web_button_share_sheet"> your___monu_01</a></P>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay hidden" id="gameover">
+  <div class="result-icon">💔</div>
+  <h1>GAME OVER</h1>
+  <p class="subtitle">Your adventure has ended!</p>
+  <h2 class="final-score">SCORE: <span id="final">0</span></h2>
+  <button class="main-btn" id="restart">↻ PLAY AGAIN</button>
+  <button class="secondary-btn" id="homeBtn">HOME</button>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay hidden" id="paused">
+  <h1>PAUSED</h1>
+  <p class="subtitle">Take a little break!</p>
+  <button class="main-btn" id="resume">RESUME</button>
+  <button class="secondary-btn" id="pauseHome">HOME</button>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
