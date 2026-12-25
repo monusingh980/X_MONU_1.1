@@ -813,3 +813,64 @@ function idle() {
 }
 
 idle();
+
+
+// PWA: installation prompt and service worker
+let deferredInstallPrompt = null;
+const installButton = document.getElementById("installApp");
+const installHint = document.getElementById("installHint");
+
+function isAppInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         window.navigator.standalone === true;
+}
+
+function updateInstallUI() {
+  if (!installButton) return;
+  if (isAppInstalled()) {
+    installButton.hidden = true;
+    if (installHint) installHint.textContent = "X MONU is already installed.";
+  } else if (deferredInstallPrompt) {
+    installButton.hidden = false;
+    if (installHint) installHint.textContent = "Install the game on your home screen.";
+  } else {
+    installButton.hidden = false;
+    if (installHint) installHint.textContent =
+      "If install is unavailable, Chrome menu ⋮ → Install app / Add to Home screen.";
+  }
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  updateInstallUI();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallUI();
+  if (installHint) installHint.textContent = "App installed successfully!";
+});
+
+if (installButton) {
+  installButton.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      updateInstallUI();
+    } else if (installHint) {
+      installHint.textContent = "Chrome menu ⋮ → Install app / Add to Home screen.";
+    }
+  });
+}
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("X MONU service worker ready"))
+      .catch(error => console.error("Service worker registration failed:", error));
+  });
+}
+
+updateInstallUI();
