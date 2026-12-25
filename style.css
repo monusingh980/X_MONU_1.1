@@ -256,3 +256,21 @@ button:active {
     padding: 15px;
   }
 }
+
+
+/* PWA install button */
+.install-btn {
+  max-width: 100%;
+  border: 1px solid #00eaff;
+  color: #00eaff;
+  background: linear-gradient(120deg, #102b48, #241b4a);
+  box-shadow: 0 0 18px #00eaff33;
+}
+.install-btn[hidden] { display: none !important; }
+.install-hint {
+  min-height: 14px;
+  margin-top: 7px;
+  color: #9bb5dc;
+  font-size: 10px;
+  line-height: 1.4;
+}
