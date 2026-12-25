@@ -22,6 +22,9 @@ let stars = [];
 let left = false;
 let right = false;
 
+let touchActive = false;
+let touchTargetX = W / 2;
+
 let animationId = null;
 let idleAnimationId = null;
 let lastTime = 0;
@@ -46,6 +49,7 @@ const $ = id => document.getElementById(id);
 const player = {
   x: W / 2,
   y: H - 115,
+  targetX: W / 2,
   invincible: 0
 };
 
@@ -133,7 +137,11 @@ function reset() {
   shieldSpawnTimer = 1500 + Math.random() * 1200;
 
   player.x = W / 2;
+  player.targetX = W / 2;
   player.invincible = 0;
+
+  touchActive = false;
+  touchTargetX = W / 2;
 
   left = false;
   right = false;
@@ -314,31 +322,25 @@ function drawObjects() {
     } else if (o.type === "magnet") {
       ctx.shadowBlur = 22;
       ctx.shadowColor = "#b66cff";
-
       ctx.font = "27px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-
       ctx.fillText("🧲", 0, 0);
 
     } else if (o.type === "life") {
       ctx.shadowBlur = 22;
       ctx.shadowColor = "#ff3377";
-
       ctx.font = "27px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-
       ctx.fillText("❤️", 0, 0);
 
     } else if (o.type === "shield") {
       ctx.shadowBlur = 25;
       ctx.shadowColor = "#00eaff";
-
       ctx.font = "30px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-
       ctx.fillText("🛡️", 0, 0);
     }
 
@@ -356,12 +358,10 @@ function drawBackground() {
     ctx.globalAlpha = .3 + Math.sin(frame * .04 + s.x) * .3;
 
     ctx.fillRect(s.x, s.y, s.size, s.size);
-
     ctx.globalAlpha = 1;
 
     if (running && !paused) {
       s.y += s.speed * (speed / 3);
-
       if (s.y > H) s.y = 0;
     }
   });
@@ -372,12 +372,11 @@ function collision(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r;
 }
 
-// MAGNET ATTRACT GEMS, HEARTS AND SHIELD
+// MAGNET
 function attractGems() {
   if (!magnetActive) return;
 
   objects.forEach(o => {
-
     if (
       o.type !== "gem" &&
       o.type !== "life" &&
@@ -386,7 +385,6 @@ function attractGems() {
 
     const dx = player.x - o.x;
     const dy = player.y - o.y;
-
     const distance = Math.hypot(dx, dy);
 
     if (distance < MAGNET_RADIUS && distance > 0) {
@@ -402,11 +400,29 @@ function update() {
 
   speed = 3 + Math.min(score / 350, 5);
 
-  // PLAYER MOVEMENT
-  if (left) player.x -= 5;
-  if (right) player.x += 5;
+  // SMOOTH PLAYER MOVEMENT
+  let direction = 0;
 
-  player.x = Math.max(22, Math.min(W - 22, player.x));
+  if (left) direction -= 1;
+  if (right) direction += 1;
+
+  if (!touchActive) {
+    player.targetX += direction * 5;
+  } else {
+    player.targetX = touchTargetX;
+  }
+
+  player.targetX = Math.max(
+    22,
+    Math.min(W - 22, player.targetX)
+  );
+
+  player.x += (player.targetX - player.x) * .22;
+
+  player.x = Math.max(
+    22,
+    Math.min(W - 22, player.x)
+  );
 
   if (player.invincible > 0) {
     player.invincible--;
@@ -432,7 +448,7 @@ function update() {
     }
   }
 
-  // RANDOM POWER-UP SPAWNING
+  // POWER-UP SPAWNING
   magnetSpawnTimer--;
   lifeSpawnTimer--;
   shieldSpawnTimer--;
@@ -470,7 +486,6 @@ function update() {
     o.rotation += .025;
   });
 
-  // MAGNET ATTRACTION
   attractGems();
 
   // COLLISION CHECK
@@ -481,17 +496,14 @@ function update() {
       { x: player.x, y: player.y, r: 14 },
       { x: o.x, y: o.y, r: o.r }
     )) {
-
       if (o.type === "gem") {
         score += 10;
-
         particle(o.x, o.y, "#00eaff");
         sound(800);
 
       } else if (o.type === "magnet") {
         magnetActive = true;
         magnetTimer = MAGNET_DURATION;
-
         particle(o.x, o.y, "#b66cff");
         sound(1000, .15);
 
@@ -508,21 +520,17 @@ function update() {
       } else if (o.type === "shield") {
         shieldActive = true;
         shieldTimer = SHIELD_DURATION;
-
         particle(o.x, o.y, "#00eaff");
         sound(1200, .2);
 
       } else if (o.type === "meteor") {
-
         if (shieldActive) {
           particle(o.x, o.y, "#00eaff");
           sound(900, .15);
 
         } else if (player.invincible <= 0) {
           lives--;
-
           player.invincible = 75;
-
           particle(player.x, player.y, "#ff5733");
           sound(120, .2);
         }
@@ -539,7 +547,7 @@ function update() {
 
   objects = objects.filter(o => !o.remove);
 
-  // PARTICLE MOVEMENT
+  // PARTICLES
   particles.forEach(p => {
     p.x += p.vx;
     p.y += p.vy;
@@ -564,24 +572,20 @@ function drawParticles() {
   particles.forEach(p => {
     ctx.globalAlpha = p.life / 30;
     ctx.fillStyle = p.color;
-
     ctx.fillRect(p.x, p.y, 4, 4);
   });
 
   ctx.globalAlpha = 1;
 }
 
-// MAIN GAME LOOP
+// MAIN LOOP
 function loop(time = 0) {
   if (!running || paused) return;
 
-  const delta = Math.min((time - lastTime) / 16.67, 2);
   lastTime = time;
 
   drawBackground();
-
-  if (delta > 0) update();
-
+  update();
   drawObjects();
   drawParticles();
 
@@ -619,7 +623,6 @@ function startGame() {
   lastTime = performance.now();
 
   animationId = requestAnimationFrame(loop);
-
   sound(600);
 }
 
@@ -629,6 +632,7 @@ function endGame() {
 
   running = false;
   paused = false;
+  touchActive = false;
 
   stopAnimation();
 
@@ -655,6 +659,7 @@ function pauseGame() {
   if (!running || paused) return;
 
   paused = true;
+  touchActive = false;
 
   stopAnimation();
 
@@ -683,6 +688,7 @@ function goHome() {
 
   left = false;
   right = false;
+  touchActive = false;
 
   $("hud").classList.add("hidden");
   $("pause").classList.add("hidden");
@@ -703,13 +709,12 @@ $("resume").onclick = resumeGame;
 $("homeBtn").onclick = goHome;
 $("pauseHome").onclick = goHome;
 
-// TOUCH CONTROLS
+// OLD LEFT/RIGHT BUTTONS
 function hold(id, callback) {
   const el = $(id);
 
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
-
     callback(true);
 
     if (el.setPointerCapture) {
@@ -724,6 +729,48 @@ function hold(id, callback) {
 
 hold("left", v => left = v);
 hold("right", v => right = v);
+
+// DIRECT FINGER MOVEMENT
+canvas.style.touchAction = "none";
+
+function getTouchX(e) {
+  const rect = canvas.getBoundingClientRect();
+
+  const scaleX = W / rect.width;
+
+  return Math.max(
+    22,
+    Math.min(W - 22, (e.clientX - rect.left) * scaleX)
+  );
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (!running || paused) return;
+
+  e.preventDefault();
+
+  touchActive = true;
+  touchTargetX = getTouchX(e);
+
+  if (canvas.setPointerCapture) {
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!touchActive || !running || paused) return;
+
+  e.preventDefault();
+  touchTargetX = getTouchX(e);
+});
+
+function stopTouch() {
+  touchActive = false;
+}
+
+canvas.addEventListener("pointerup", stopTouch);
+canvas.addEventListener("pointercancel", stopTouch);
+canvas.addEventListener("lostpointercapture", stopTouch);
 
 // KEYBOARD
 document.addEventListener("keydown", e => {
